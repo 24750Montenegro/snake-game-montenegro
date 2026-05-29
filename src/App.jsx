@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import Board from './components/Board'
 import Snake from './components/Snake'
 import Food from './components/Food'
+import Score from './components/Score'
 import {
   snakeReducer,
   createInitialState,
@@ -44,16 +45,14 @@ function App() {
 
   return (
     <main className="app">
-      <div className="hud">
-        <span>Score: {state.score}</span>
-        {state.gameOver && (
-          <button onClick={() => dispatch({ type: 'RESET' })}>Restart</button>
-        )}
-      </div>
+      <Score score={state.score} />
       <Board>
         <Snake segments={state.snake} />
         <Food position={state.food} />
       </Board>
+      {state.gameOver && (
+        <button onClick={() => dispatch({ type: 'RESET' })}>Restart</button>
+      )}
     </main>
   )
 }
