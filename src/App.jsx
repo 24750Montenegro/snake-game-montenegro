@@ -3,6 +3,7 @@ import Board from './components/Board'
 import Snake from './components/Snake'
 import Food from './components/Food'
 import Score from './components/Score'
+import GameOver from './components/GameOver'
 import {
   snakeReducer,
   createInitialState,
@@ -49,10 +50,10 @@ function App() {
       <Board>
         <Snake segments={state.snake} />
         <Food position={state.food} />
+        {state.gameOver && (
+          <GameOver onPlayAgain={() => dispatch({ type: 'RESET' })} />
+        )}
       </Board>
-      {state.gameOver && (
-        <button onClick={() => dispatch({ type: 'RESET' })}>Restart</button>
-      )}
     </main>
   )
 }
