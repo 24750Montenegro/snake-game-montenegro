@@ -9,7 +9,15 @@ import {
 } from './game/snakeReducer'
 import './App.css'
 
-const TICK_MS = 150
+const BASE_TICK_MS = 150
+const SPEED_STEP_MS = 12
+const MIN_TICK_MS = 60
+
+// Acelera cada 4 frutas, con tope minimo
+function getTickMs(score) {
+  const level = Math.floor(score / 4)
+  return Math.max(MIN_TICK_MS, BASE_TICK_MS - level * SPEED_STEP_MS)
+}
 
 function App() {
   const [state, dispatch] = useReducer(snakeReducer, undefined, createInitialState)
@@ -27,12 +35,12 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Bucle del juego, mueve cada tick
+  // Bucle del juego, mueve cada tick segun velocidad actual
   useEffect(() => {
     if (state.gameOver) return
-    const id = setInterval(() => dispatch({ type: 'MOVE' }), TICK_MS)
+    const id = setInterval(() => dispatch({ type: 'MOVE' }), getTickMs(state.score))
     return () => clearInterval(id)
-  }, [state.gameOver])
+  }, [state.gameOver, state.score])
 
   return (
     <main className="app">
