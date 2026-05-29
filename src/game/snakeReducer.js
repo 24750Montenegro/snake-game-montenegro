@@ -50,6 +50,7 @@ export function createInitialState() {
     direction: 'right',
     food: randomFood(START_SNAKE),
     score: 0,
+    gameOver: false,
   }
 }
 
@@ -65,9 +66,27 @@ export function snakeReducer(state, action) {
     }
 
     case 'MOVE': {
+      if (state.gameOver) return state
+
       const delta = DIRECTIONS[state.direction]
       const head = state.snake[0]
       const newHead = { x: head.x + delta.x, y: head.y + delta.y }
+
+      // Choque con pared
+      const hitWall =
+        newHead.x < 0 ||
+        newHead.x >= BOARD_SIZE ||
+        newHead.y < 0 ||
+        newHead.y >= BOARD_SIZE
+
+      // Choque consigo misma
+      const hitSelf = state.snake.some(
+        (seg) => seg.x === newHead.x && seg.y === newHead.y
+      )
+
+      if (hitWall || hitSelf) {
+        return { ...state, gameOver: true }
+      }
 
       const ate = newHead.x === state.food.x && newHead.y === state.food.y
 

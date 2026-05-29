@@ -29,14 +29,18 @@ function App() {
 
   // Bucle del juego, mueve cada tick
   useEffect(() => {
+    if (state.gameOver) return
     const id = setInterval(() => dispatch({ type: 'MOVE' }), TICK_MS)
     return () => clearInterval(id)
-  }, [])
+  }, [state.gameOver])
 
   return (
     <main className="app">
       <div className="hud">
         <span>Score: {state.score}</span>
+        {state.gameOver && (
+          <button onClick={() => dispatch({ type: 'RESET' })}>Restart</button>
+        )}
       </div>
       <Board>
         <Snake segments={state.snake} />
