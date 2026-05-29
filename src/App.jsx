@@ -1,22 +1,46 @@
+import { useEffect, useReducer } from 'react'
 import Board from './components/Board'
 import Snake from './components/Snake'
 import Food from './components/Food'
+import {
+  snakeReducer,
+  createInitialState,
+  keyToDirection,
+} from './game/snakeReducer'
 import './App.css'
 
-const sampleSnake = [
-  { x: 10, y: 10 },
-  { x: 9, y: 10 },
-  { x: 8, y: 10 },
-]
-
-const sampleFood = { x: 14, y: 6 }
+const TICK_MS = 150
 
 function App() {
+  const [state, dispatch] = useReducer(snakeReducer, undefined, createInitialState)
+
+  // Tecla cambia direccion
+  useEffect(() => {
+    function handleKeyDown(e) {
+      const direction = keyToDirection(e.key)
+      if (direction) {
+        e.preventDefault()
+        dispatch({ type: 'CHANGE_DIRECTION', direction })
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  // Bucle del juego, mueve cada tick
+  useEffect(() => {
+    const id = setInterval(() => dispatch({ type: 'MOVE' }), TICK_MS)
+    return () => clearInterval(id)
+  }, [])
+
   return (
     <main className="app">
+      <div className="hud">
+        <span>Score: {state.score}</span>
+      </div>
       <Board>
-        <Snake segments={sampleSnake} />
-        <Food position={sampleFood} />
+        <Snake segments={state.snake} />
+        <Food position={state.food} />
       </Board>
     </main>
   )
