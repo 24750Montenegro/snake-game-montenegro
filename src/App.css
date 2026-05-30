@@ -5,3 +5,12 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Fila superior: nivel de velocidad a la izquierda, puntaje a la derecha */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 100%;
+}

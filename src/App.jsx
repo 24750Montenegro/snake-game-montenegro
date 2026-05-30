@@ -3,6 +3,7 @@ import Board from './components/Board'
 import Snake from './components/Snake'
 import Food from './components/Food'
 import Score from './components/Score'
+import Speed from './components/Speed'
 import GameOver from './components/GameOver'
 import {
   snakeReducer,
@@ -15,9 +16,14 @@ const BASE_TICK_MS = 150
 const SPEED_STEP_MS = 12
 const MIN_TICK_MS = 60
 
+// Nivel de velocidad que sube cada 4 frutas (empieza en 1)
+function getSpeedLevel(score) {
+  return Math.floor(score / 4) + 1
+}
+
 // Acelera cada 4 frutas, con tope minimo
 function getTickMs(score) {
-  const level = Math.floor(score / 4)
+  const level = getSpeedLevel(score) - 1
   return Math.max(MIN_TICK_MS, BASE_TICK_MS - level * SPEED_STEP_MS)
 }
 
@@ -46,7 +52,10 @@ function App() {
 
   return (
     <main className="app">
-      <Score score={state.score} />
+      <div className="hud">
+        <Speed level={getSpeedLevel(state.score)} />
+        <Score score={state.score} />
+      </div>
       <Board>
         <Snake segments={state.snake} />
         <Food position={state.food} />

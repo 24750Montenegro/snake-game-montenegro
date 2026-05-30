@@ -48,27 +48,43 @@ export function createInitialState() {
   return {
     snake: START_SNAKE,
     direction: 'right',
+    // Cola de giros pendientes; cada tick consume uno
+    directionQueue: [],
     food: randomFood(START_SNAKE),
     score: 0,
     gameOver: false,
   }
 }
 
+// Maximo de giros encolados para no acumular entradas viejas
+const MAX_QUEUE = 2
+
 export function snakeReducer(state, action) {
   switch (action.type) {
     case 'CHANGE_DIRECTION': {
       const next = action.direction
+      // Valida contra el ultimo giro encolado, no contra el ya movido,
+      // asi dos teclas rapidas no pueden reversar la serpiente
+      const last =
+        state.directionQueue[state.directionQueue.length - 1] ?? state.direction
       // Ignora reversa y repeticion
-      if (next === OPPOSITE[state.direction] || next === state.direction) {
+      if (next === OPPOSITE[last] || next === last) {
         return state
       }
-      return { ...state, direction: next }
+      if (state.directionQueue.length >= MAX_QUEUE) {
+        return state
+      }
+      return { ...state, directionQueue: [...state.directionQueue, next] }
     }
 
     case 'MOVE': {
       if (state.gameOver) return state
 
-      const delta = DIRECTIONS[state.direction]
+      // Toma el siguiente giro de la cola, si hay
+      const direction = state.directionQueue[0] ?? state.direction
+      const directionQueue = state.directionQueue.slice(1)
+
+      const delta = DIRECTIONS[direction]
       const head = state.snake[0]
       const newHead = { x: head.x + delta.x, y: head.y + delta.y }
 
@@ -97,6 +113,8 @@ export function snakeReducer(state, action) {
       return {
         ...state,
         snake: newSnake,
+        direction,
+        directionQueue,
         food: ate ? randomFood(newSnake) : state.food,
         score: ate ? state.score + 1 : state.score,
       }
